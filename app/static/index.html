@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>free-cicd-microservice · v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #05060f;
+    --cyan: #00f0ff;
+    --magenta: #ff2bd6;
+    --lime: #7dff6a;
+    --amber: #ffb547;
+    --red: #ff4d6d;
+    --text: #e8ecff;
+    --muted: #8a90b4;
+    --glass: rgba(255, 255, 255, 0.04);
+    --border: rgba(255, 255, 255, 0.09);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---------- Background layers ---------- */
+  #particles { position: fixed; inset: 0; z-index: 0; }
+  .aurora {
+    position: fixed; inset: -20%; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(40% 35% at 20% 30%, rgba(0, 240, 255, 0.18), transparent 70%),
+      radial-gradient(35% 30% at 80% 20%, rgba(255, 43, 214, 0.16), transparent 70%),
+      radial-gradient(45% 40% at 60% 85%, rgba(125, 255, 106, 0.10), transparent 70%);
+    filter: blur(40px);
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    100% { transform: translate(4%, -3%) rotate(8deg) scale(1.08); }
+  }
+  .grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+  .cursor-glow {
+    position: fixed; width: 420px; height: 420px; border-radius: 50%;
+    pointer-events: none; z-index: 1;
+    background: radial-gradient(circle, rgba(0, 240, 255, 0.12), transparent 60%);
+    transform: translate(-50%, -50%);
+    transition: opacity .3s;
+  }
+
+  main { position: relative; z-index: 2; max-width: 1150px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ---------- Nav ---------- */
+  nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 26px 0; animation: fadeDown .8s ease both;
+  }
+  .logo { font-family: "JetBrains Mono", monospace; font-weight: 600; letter-spacing: .5px; }
+  .logo span { color: var(--cyan); }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 16px; border-radius: 999px;
+    background: var(--glass); border: 1px solid var(--border);
+    font-family: "JetBrains Mono", monospace; font-size: 13px;
+    backdrop-filter: blur(12px);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); position: relative; }
+  .dot.up { background: var(--lime); }
+  .dot.down { background: var(--red); }
+  .dot::after {
+    content: ""; position: absolute; inset: -5px; border-radius: 50%;
+    border: 2px solid currentColor; color: inherit; opacity: 0;
+  }
+  .dot.up::after { color: var(--lime); animation: ping 1.6s ease-out infinite; }
+  @keyframes ping { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.8); opacity: 0; } }
+
+  /* ---------- Hero ---------- */
+  .hero { text-align: center; padding: 70px 0 50px; }
+  .badge {
+    display: inline-block; padding: 6px 14px; border-radius: 999px; margin-bottom: 28px;
+    font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--cyan); border: 1px solid rgba(0, 240, 255, .35); background: rgba(0, 240, 255, .06);
+    animation: fadeUp .8s .1s ease both;
+  }
+  h1 {
+    font-size: clamp(42px, 8vw, 96px); line-height: 1; font-weight: 700; letter-spacing: -3px;
+    animation: fadeUp .9s .2s ease both;
+  }
+  .glitch { position: relative; display: inline-block; }
+  .gradient-text {
+    background: linear-gradient(90deg, var(--cyan), var(--magenta), var(--lime), var(--cyan));
+    background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shine 6s linear infinite;
+  }
+  @keyframes shine { to { background-position: 300% 0; } }
+  .glitch::before, .glitch::after {
+    content: attr(data-text); position: absolute; inset: 0; pointer-events: none;
+    background: inherit; -webkit-background-clip: text; background-clip: text;
+  }
+  .glitch::before { color: var(--magenta); opacity: .7; animation: glitch 3.5s infinite steps(1); }
+  .glitch::after { color: var(--cyan); opacity: .7; animation: glitch 3.5s .15s infinite reverse steps(1); }
+  @keyframes glitch {
+    0%, 88%, 100% { clip-path: inset(0 0 100% 0); transform: none; }
+    90% { clip-path: inset(10% 0 60% 0); transform: translate(-4px, 2px); }
+    93% { clip-path: inset(55% 0 20% 0); transform: translate(4px, -2px); }
+    96% { clip-path: inset(30% 0 45% 0); transform: translate(-2px, 0); }
+  }
+  .typed {
+    margin-top: 26px; font-family: "JetBrains Mono", monospace; font-size: clamp(14px, 2vw, 18px);
+    color: var(--muted); min-height: 28px; animation: fadeUp .9s .35s ease both;
+  }
+  .typed .caret { display: inline-block; width: 9px; height: 1.1em; background: var(--cyan); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .cta { margin-top: 40px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; animation: fadeUp .9s .5s ease both; }
+  .btn {
+    position: relative; overflow: hidden; cursor: pointer;
+    padding: 14px 26px; border-radius: 12px; font: 600 15px "Space Grotesk", sans-serif;
+    color: var(--text); background: var(--glass); border: 1px solid var(--border);
+    text-decoration: none; transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-3px); border-color: var(--cyan); box-shadow: 0 10px 40px -10px rgba(0, 240, 255, .5); }
+  .btn.primary { background: linear-gradient(135deg, var(--cyan), var(--magenta)); color: #05060f; border: none; }
+  .btn.primary:hover { box-shadow: 0 10px 50px -8px rgba(255, 43, 214, .6); }
+  .btn .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,.45); transform: scale(0); animation: ripple .6s ease-out; pointer-events: none; }
+  @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+
+  /* ---------- Stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 30px 0 90px; }
+  .stat {
+    padding: 24px; border-radius: 18px; background: var(--glass); border: 1px solid var(--border);
+    backdrop-filter: blur(14px); text-align: center;
+  }
+  .stat .num { font-size: 36px; font-weight: 700; font-family: "JetBrains Mono", monospace; }
+  .stat .label { color: var(--muted); font-size: 13px; margin-top: 6px; letter-spacing: 1px; text-transform: uppercase; }
+  .c-cyan { color: var(--cyan); } .c-mag { color: var(--magenta); } .c-lime { color: var(--lime); } .c-amber { color: var(--amber); }
+
+  /* ---------- Section titles ---------- */
+  .section-title { font-size: clamp(28px, 4vw, 42px); font-weight: 700; letter-spacing: -1px; margin-bottom: 10px; }
+  .section-sub { color: var(--muted); margin-bottom: 36px; }
+
+  /* ---------- Pipeline ---------- */
+  .pipeline { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 100px; }
+  .pipeline::before {
+    content: ""; position: absolute; top: 42px; left: 8%; right: 8%; height: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta), var(--lime));
+    opacity: .25;
+  }
+  .pulse-line {
+    position: absolute; top: 38px; left: 8%; width: 10px; height: 10px; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 20px 6px var(--cyan);
+    animation: travel 4s cubic-bezier(.6, 0, .4, 1) infinite;
+  }
+  @keyframes travel { 0% { left: 8%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 91%; opacity: 0; } }
+  .stage { text-align: center; position: relative; }
+  .stage .icon {
+    width: 84px; height: 84px; margin: 0 auto 16px; border-radius: 22px;
+    display: grid; place-items: center; font-size: 34px;
+    background: rgba(10, 12, 28, .9); border: 1px solid var(--border);
+    transition: transform .3s, box-shadow .3s, border-color .3s;
+  }
+  .stage.active .icon { border-color: var(--cyan); box-shadow: 0 0 35px -5px var(--cyan); transform: translateY(-6px) scale(1.06); }
+  .stage h4 { font-size: 16px; }
+  .stage p { color: var(--muted); font-size: 13px; margin-top: 4px; font-family: "JetBrains Mono", monospace; }
+
+  /* ---------- Endpoint playground ---------- */
+  .playground { display: grid; grid-template-columns: 1fr 1.3fr; gap: 22px; margin-bottom: 100px; }
+  .endpoints { display: flex; flex-direction: column; gap: 14px; }
+  .ep {
+    display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-radius: 16px; cursor: pointer;
+    background: var(--glass); border: 1px solid var(--border); text-align: left; color: var(--text);
+    font: inherit; transition: all .25s; transform-style: preserve-3d;
+  }
+  .ep:hover { border-color: rgba(0, 240, 255, .5); transform: translateX(6px); }
+  .ep.selected { border-color: var(--cyan); background: rgba(0, 240, 255, .07); }
+  .method { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 6px; background: rgba(125, 255, 106, .15); color: var(--lime); }
+  .ep .path { font-family: "JetBrains Mono", monospace; font-weight: 600; }
+  .ep .desc { color: var(--muted); font-size: 13px; margin-left: auto; }
+
+  .terminal { border-radius: 18px; overflow: hidden; background: rgba(6, 8, 20, .92); border: 1px solid var(--border); box-shadow: 0 30px 80px -30px rgba(0, 240, 255, .35); }
+  .term-bar { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.02); }
+  .term-bar i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .term-bar i:nth-child(1) { background: #ff5f57; } .term-bar i:nth-child(2) { background: #febc2e; } .term-bar i:nth-child(3) { background: #28c840; }
+  .term-bar span { margin-left: 10px; font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); }
+  .term-body { padding: 20px; font-family: "JetBrains Mono", monospace; font-size: 14px; line-height: 1.7; min-height: 290px; white-space: pre-wrap; word-break: break-word; }
+  .t-prompt { color: var(--lime); } .t-cmd { color: var(--text); } .t-muted { color: var(--muted); }
+  .t-key { color: var(--cyan); } .t-str { color: var(--amber); } .t-ok { color: var(--lime); } .t-err { color: var(--red); }
+
+  /* ---------- Features ---------- */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 90px; }
+  .card {
+    position: relative; padding: 28px; border-radius: 20px; background: var(--glass);
+    border: 1px solid var(--border); backdrop-filter: blur(14px); overflow: hidden;
+    transition: transform .15s ease-out; transform-style: preserve-3d; will-change: transform;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 240, 255, .13), transparent 45%);
+    opacity: 0; transition: opacity .3s;
+  }
+  .card:hover::before { opacity: 1; }
+  .card .ic { font-size: 30px; margin-bottom: 16px; }
+  .card h3 { font-size: 19px; margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+  footer { text-align: center; color: var(--muted); font-size: 13px; font-family: "JetBrains Mono", monospace; padding-top: 30px; border-top: 1px solid var(--border); }
+  footer a { color: var(--cyan); text-decoration: none; }
+
+  /* ---------- Reveal on scroll ---------- */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s ease, transform .9s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 860px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .pipeline { grid-template-columns: repeat(5, minmax(90px, 1fr)); overflow-x: auto; padding-bottom: 10px; }
+    .playground, .features { grid-template-columns: 1fr; }
+    .ep .desc { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="particles"></canvas>
+  <div class="aurora"></div>
+  <div class="grid"></div>
+  <div class="cursor-glow" id="glow"></div>
+
+  <main>
+    <nav>
+      <div class="logo">&lt;free-cicd<span>/</span>&gt;</div>
+      <div class="live-pill"><span class="dot" id="statusDot"></span><span id="statusText">checking...</span></div>
+    </nav>
+
+    <section class="hero">
+      <div class="badge">🚀 Live on Render · v1.0</div>
+      <h1>
+        <span class="glitch gradient-text" data-text="Ship Code.">Ship Code.</span><br />
+        <span class="glitch gradient-text" data-text="Zero Cost.">Zero Cost.</span>
+      </h1>
+      <div class="typed"><span id="typed"></span><span class="caret"></span></div>
+      <div class="cta">
+        <a class="btn primary" href="#playground">⚡ Try the API</a>
+        <a class="btn" href="/docs">📘 Swagger Docs</a>
+        <a class="btn" href="https://github.com/Prathip2826/free-cicd-microservice" target="_blank" rel="noopener">⭐ GitHub</a>
+      </div>
+    </section>
+
+    <section class="stats reveal">
+      <div class="stat"><div class="num c-cyan" data-count="100" data-suffix="%">0</div><div class="label">Free Forever</div></div>
+      <div class="stat"><div class="num c-mag" id="latency">--</div><div class="label">Health Latency</div></div>
+      <div class="stat"><div class="num c-lime" data-count="4" data-suffix="/4">0</div><div class="label">Tests Passing</div></div>
+      <div class="stat"><div class="num c-amber" id="uptime">00:00</div><div class="label">Session Uptime</div></div>
+    </section>
+
+    <section class="reveal">
+      <h2 class="section-title">The <span class="gradient-text">Pipeline</span></h2>
+      <p class="section-sub">Every <code>git push</code> travels through this automated flow.</p>
+      <div class="pipeline" id="pipeline">
+        <div class="pulse-line"></div>
+        <div class="stage"><div class="icon">💻</div><h4>Push</h4><p>git push main</p></div>
+        <div class="stage"><div class="icon">🧪</div><h4>Test</h4><p>pytest -v</p></div>
+        <div class="stage"><div class="icon">🐳</div><h4>Build</h4><p>Docker image</p></div>
+        <div class="stage"><div class="icon">📦</div><h4>Registry</h4><p>ghcr.io</p></div>
+        <div class="stage"><div class="icon">🌐</div><h4>Deploy</h4><p>Render</p></div>
+      </div>
+    </section>
+
+    <section id="playground" class="reveal">
+      <h2 class="section-title">API <span class="gradient-text">Playground</span></h2>
+      <p class="section-sub">Hit the live endpoints. Real requests, real responses.</p>
+      <div class="playground">
+        <div class="endpoints">
+          <button class="ep" data-path="/"><span class="method">GET</span><span class="path">/</span><span class="desc">Service info</span></button>
+          <button class="ep" data-path="/health"><span class="method">GET</span><span class="path">/health</span><span class="desc">Health check</span></button>
+          <button class="ep" data-path="/error"><span class="method">GET</span><span class="path">/error</span><span class="desc">Simulated 500</span></button>
+        </div>
+        <div class="terminal">
+          <div class="term-bar"><i></i><i></i><i></i><span>bash — curl</span></div>
+          <div class="term-body" id="term"><span class="t-muted"># Select an endpoint to send a live request ⚡</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="card reveal"><div class="ic">⚡</div><h3>FastAPI</h3><p>Async Python framework with automatic OpenAPI docs and type-safe responses.</p></div>
+      <div class="card reveal"><div class="ic">📊</div><h3>JSON Logging</h3><p>Structured logs with timestamp, level, message and endpoint — ready for any log viewer.</p></div>
+      <div class="card reveal"><div class="ic">🛡️</div><h3>Non-root Docker</h3><p>Slim Python 3.11 image running as an unprivileged user, built for production.</p></div>
+      <div class="card reveal"><div class="ic">🤖</div><h3>GitHub Actions</h3><p>Tests gate every build. No green tests, no deploy. Broken code never ships.</p></div>
+      <div class="card reveal"><div class="ic">📦</div><h3>GHCR Registry</h3><p>Images tagged with <code>latest</code> and commit SHA for instant rollbacks.</p></div>
+      <div class="card reveal"><div class="ic">💚</div><h3>Health Checks</h3><p>Render polls <code>/health</code> to keep the service alive and healthy.</p></div>
+    </section>
+
+    <footer>
+      Built with ❤️ by <a href="https://github.com/Prathip2826" target="_blank" rel="noopener">Prathip</a> · FastAPI · Docker · GitHub Actions · Render
+    </footer>
+  </main>
+
+<script>
+(() => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Particle network ---------- */
+  const canvas = document.getElementById("particles");
+  const ctx = canvas.getContext("2d");
+  let W, H, particles = [];
+  const mouse = { x: -9999, y: -9999 };
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    const count = Math.min(110, Math.floor((W * H) / 14000));
+    particles = Array.from({ length: count }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+      r: Math.random() * 1.8 + 0.6,
+      hue: Math.random() > 0.5 ? "0,240,255" : "255,43,214",
+    }));
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+      const dxm = p.x - mouse.x, dym = p.y - mouse.y, dm = Math.hypot(dxm, dym);
+      if (dm < 140) { p.x += dxm / dm * 1.2; p.y += dym / dm * 1.2; }
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.hue},0.8)`; ctx.fill();
+      for (let j = i + 1; j < particles.length; j++) {
+        const q = particles[j], d = Math.hypot(p.x - q.x, p.y - q.y);
+        if (d < 130) {
+          ctx.strokeStyle = `rgba(${p.hue},${0.18 * (1 - d / 130)})`;
+          ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+        }
+      }
+    }
+    if (!reduceMotion) requestAnimationFrame(draw);
+  }
+  window.addEventListener("resize", resize);
+  resize(); draw();
+
+  /* ---------- Cursor glow ---------- */
+  const glow = document.getElementById("glow");
+  window.addEventListener("mousemove", (e) => {
+    mouse.x = e.clientX; mouse.y = e.clientY;
+    glow.style.left = e.clientX + "px"; glow.style.top = e.clientY + "px";
+  });
+
+  /* ---------- Typing effect ---------- */
+  const phrases = [
+    "FastAPI microservice · Dockerized · Auto-deployed",
+    "git push → pytest → docker build → ghcr.io → render",
+    "100% free CI/CD pipeline. Zero servers to manage.",
+  ];
+  const typedEl = document.getElementById("typed");
+  let pi = 0, ci = 0, deleting = false;
+  function type() {
+    const text = phrases[pi];
+    typedEl.textContent = text.slice(0, ci);
+    if (!deleting && ci < text.length) { ci++; setTimeout(type, 45); }
+    else if (!deleting) { deleting = true; setTimeout(type, 2000); }
+    else if (ci > 0) { ci--; setTimeout(type, 22); }
+    else { deleting = false; pi = (pi + 1) % phrases.length; setTimeout(type, 400); }
+  }
+  type();
+
+  /* ---------- Counters ---------- */
+  function animateCount(el) {
+    const target = +el.dataset.count, suffix = el.dataset.suffix || "";
+    const start = performance.now(), dur = 1600;
+    (function step(now) {
+      const t = Math.min(1, (now - start) / dur), eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(target * eased) + suffix;
+      if (t < 1) requestAnimationFrame(step);
+    })(start);
+  }
+
+  /* ---------- Reveal on scroll ---------- */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add("in");
+      en.target.querySelectorAll("[data-count]").forEach(animateCount);
+      io.unobserve(en.target);
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll(".reveal").forEach((el, i) => {
+    el.style.transitionDelay = (el.classList.contains("card") ? (i % 3) * 0.1 : 0) + "s";
+    io.observe(el);
+  });
+
+  /* ---------- Pipeline stage highlight ---------- */
+  const stages = document.querySelectorAll(".stage");
+  let si = 0;
+  setInterval(() => {
+    stages.forEach((s) => s.classList.remove("active"));
+    stages[si].classList.add("active");
+    si = (si + 1) % stages.length;
+  }, 800);
+
+  /* ---------- 3D tilt cards ---------- */
+  document.querySelectorAll(".card").forEach((card) => {
+    card.addEventListener("mousemove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      card.style.setProperty("--mx", x + "px"); card.style.setProperty("--my", y + "px");
+      const rx = ((y / r.height) - 0.5) * -10, ry = ((x / r.width) - 0.5) * 10;
+      card.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+    });
+    card.addEventListener("mouseleave", () => { card.style.transform = ""; });
+  });
+
+  /* ---------- Button ripple ---------- */
+  document.querySelectorAll(".btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      const r = btn.getBoundingClientRect(), s = Math.max(r.width, r.height);
+      const span = document.createElement("span");
+      span.className = "ripple";
+      span.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+      btn.appendChild(span); setTimeout(() => span.remove(), 600);
+    });
+  });
+
+  /* ---------- Live health status ---------- */
+  const dot = document.getElementById("statusDot"), statusText = document.getElementById("statusText");
+  const latencyEl = document.getElementById("latency");
+  async function checkHealth() {
+    const t0 = performance.now();
+    try {
+      const res = await fetch("/health", { cache: "no-store" });
+      const ms = Math.round(performance.now() - t0);
+      const ok = res.ok;
+      dot.className = "dot " + (ok ? "up" : "down");
+      statusText.textContent = ok ? "All systems operational" : "Degraded";
+      latencyEl.textContent = ms + "ms";
+    } catch {
+      dot.className = "dot down"; statusText.textContent = "Offline"; latencyEl.textContent = "--";
+    }
+  }
+  checkHealth(); setInterval(checkHealth, 10000);
+
+  /* ---------- Session uptime ---------- */
+  const uptimeEl = document.getElementById("uptime"), born = Date.now();
+  setInterval(() => {
+    const s = Math.floor((Date.now() - born) / 1000);
+    uptimeEl.textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  }, 1000);
+
+  /* ---------- API playground ---------- */
+  const term = document.getElementById("term");
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function highlight(json) {
+    return esc(json)
+      .replace(/"([^"]+)":/g, '<span class="t-key">"$1"</span>:')
+      .replace(/: "([^"]*)"/g, ': <span class="t-str">"$1"</span>');
+  }
+  async function typeInto(html) {
+    term.innerHTML = "";
+    const tmp = document.createElement("div"); tmp.innerHTML = html;
+    const text = tmp.textContent; let i = 0;
+    await new Promise((resolve) => {
+      (function tick() {
+        i += 3; term.textContent = text.slice(0, i);
+        if (i < text.length) requestAnimationFrame(tick); else resolve();
+      })();
+    });
+    term.innerHTML = html;
+  }
+  document.querySelectorAll(".ep").forEach((ep) => {
+    ep.addEventListener("click", async () => {
+      document.querySelectorAll(".ep").forEach((e) => e.classList.remove("selected"));
+      ep.classList.add("selected");
+      const path = ep.dataset.path;
+      const header = `<span class="t-prompt">$</span> <span class="t-cmd">curl -s ${location.origin}${path}</span>\n`;
+      term.innerHTML = header + '<span class="t-muted">sending request...</span>';
+      const t0 = performance.now();
+      try {
+        const res = await fetch(path, { headers: { Accept: "application/json" }, cache: "no-store" });
+        const ms = Math.round(performance.now() - t0);
+        const body = JSON.stringify(await res.json(), null, 2);
+        const cls = res.ok ? "t-ok" : "t-err";
+        await typeInto(
+          header +
+          `<span class="${cls}">HTTP ${res.status} ${res.ok ? "OK" : "ERROR"}</span> <span class="t-muted">· ${ms}ms</span>\n\n` +
+          highlight(body)
+        );
+      } catch (err) {
+        term.innerHTML = header + `<span class="t-err">Request failed: ${esc(String(err))}</span>`;
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

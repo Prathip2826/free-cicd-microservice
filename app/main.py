@@ -2,9 +2,13 @@ import json
 import logging
 import sys
 from datetime import datetime, timezone
-from typing import Any
+from pathlib import Path
+from typing import Any, Union
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse
+
+LANDING_PAGE = (Path(__file__).parent / "static" / "index.html").read_text(encoding="utf-8")
 
 
 class JsonLogFormatter(logging.Formatter):
@@ -43,8 +47,17 @@ app = FastAPI(
 )
 
 
-@app.get("/")
-def read_root() -> dict[str, str]:
+def wants_html(request: Request) -> bool:
+    """Return True when the client is a browser explicitly asking for HTML."""
+    return "text/html" in request.headers.get("accept", "")
+
+
+@app.get("/", response_model=None)
+def read_root(request: Request) -> Union[dict[str, str], HTMLResponse]:
+    if wants_html(request):
+        logger.info("Landing page requested", extra={"endpoint": "/"})
+        return HTMLResponse(content=LANDING_PAGE)
+
     logger.info("Root endpoint requested", extra={"endpoint": "/"})
     return {
         "service": "free-cicd-microservice",

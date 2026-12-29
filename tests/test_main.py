@@ -27,6 +27,13 @@ def test_root_endpoint() -> None:
     assert body["version"] == "v1.0"
 
 
+def test_root_serves_landing_page_to_browsers() -> None:
+    response = client.get("/", headers={"Accept": "text/html,application/xhtml+xml"})
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "free-cicd-microservice" in response.text
+
+
 def test_health_endpoint() -> None:
     response = client.get("/health")
     assert response.status_code == 200
